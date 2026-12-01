@@ -1,9 +1,9 @@
 # دليل التسليم الكامل — CineReels Master Handover Guide
 # (CineReels فقط — بطلب آدم 2026-11-24)
 
-> **آخر تحديث:** 2026-11-30 ~21:00 EET — كتبه Muse (مساعد آدم).
+> **آخر تحديث:** 2026-12-01 ~18:50 EET — كتبه Muse (مساعد آدم).
 > **الغرض:** أي شخص أو AI يقرأ هذا الملف يقدر يكمل شغل **CineReels** من غير ما يسأل آدم أسئلة بديهية.
-> **الأساس:** هذا الدليل مبني على `~/workspace/your_files/cinereels/CineReels-HANDOVER-GUIDE.md` (دليل v1.19) ومحدَّث بكل اللي حصل بعده لحد v1.68 + حصاد Sansekai + APIShort + Prince Movies + TMDB + الأفلام + النشر على GitHub + الترجمة التلقائية + النشر التلقائي على فيسبوك عبر GitHub Actions + المسلسل الجديد «المسخور» + دليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).
+> **الأساس:** هذا الدليل مبني على `~/workspace/your_files/cinereels/CineReels-HANDOVER-GUIDE.md` (دليل v1.19) ومحدَّث بكل اللي حصل بعده لحد v1.69 + حصاد Sansekai + APIShort + Prince Movies + TMDB + الأفلام + النشر على GitHub + الترجمة التلقائية + النشر التلقائي على فيسبوك عبر GitHub Actions + المسلسل الجديد «المسخور» + دليل الشغل على السورس (§23) وإضافة مصدر جديد (§24) + لوحة النشر اليدوي على فيسبوك من الأدمن (§25).
 > **القاعدة الذهبية:** لا تكتب أي كلمة سر أو مفتاح API أو كود تحقق في هذا الملف أبداً — أماكن الأسرار مكتوبة، قيمها لأ. (شوف §17 — سياسة الأسرار.)
 > **لغة الملف:** عربي (مصري) + مصطلحات تقنية إنجليزية زي ما آدم متعود.
 
@@ -11,7 +11,7 @@
 
 ## الحالة الحالية — 2026-11-30 (اقرأ دي الأول قبل أي شغل)
 
-- **التطبيق الحي: v1.68 (versionCode 69)** — صفحة التحميل `https://cinereelsapp.github.io/` بتقول v1.68، `version.json` ‏1.68/69. الـ APK ‏5,277,866 بايت، MD5 ‏`1296b77a37a7196d26541bdf8d027d05`؛ الـ AAB ‏MD5 ‏`9bdb66ce07c662fdc355b19b6299e13f`. أهم ما في v1.68: إصلاح أداء (كاش الـ manifest في الذاكرة + تحديث خلفي كل 5 دقايق + إعادة استخدام الـ Activities + شاشة تحميل دهبي/داكن). التفاصيل الكاملة في §2.
+- **التطبيق الحي: v1.68 (versionCode 69)** — صفحة التحميل `https://cinereelsapp.github.io/` بتقول v1.68، `version.json` ‏1.68/69. الـ APK ‏5,277,866 بايت، MD5 ‏`1296b77a37a7196d26541bdf8d027d05`؛ الـ AAB ‏MD5 ‏`9bdb66ce07c662fdc355b19b6299e13f`. أهم ما في v1.68: إصلاح أداء (كاش الـ manifest في الذاكرة + تحديث خلفي كل 5 دقايق + إعادة استخدام الـ Activities + شاشة تحميل دهبي/داكن). التفاصيل الكاملة في §2. **v1.69 (versionCode 70) مبني محلياً 2026-12-01 — لوحة النشر اليدوي على فيسبوك من الأدمن (§25) — لسه متنشرش على صفحة التحميل ولا اتجرب على موبايل آدم.**
 - **المحتوى الحي: 25 مسلسل / 1285 فيديو** في الـ manifest المشفّر `videos.enc`. أحدث مسلسل: **«المسخور / The Mocked One»** (`mocked-one` — حلقتين، فانتازيا قرون وسطى، تنين أسود) اتسجّل 2026-11-30 (commit `f1eda10d`).
 - **سورس التطبيق:** ريبو خاص **`CineReelsApp/cinereels-app`** (main) — فيه لقطة v1.47 (commits `aa8f3ab` + `faf6ef7`). **لقطة v1.68 جاهزة محلياً** في `files/cinereels/source-staging/cinereels-app/` (اتأكد بالبناء 2026-11-30 — الـ APK الناتج مطابق للنسخة الحية بايت-بايت في المحتوى). **تحذير: الـ connector بتاع GitHub مش شايف الريبو ده (404) — الـ GitHub App مش مثبّت عليه.** الرفع لحد ما يتصلح: من المتصفح (أو بعد ما آدم يمدّد الـ install). **مترفعش السورس في أي ريبو تاني.**
 - **النشر على فيسبوك بقى أوتوماتيك بالكامل عبر GitHub Actions** (3 workflows في ريبو `cinereels-videos` + secret ‏`FB_PAGE_TOKEN`) — ريلز كل 4 ساعات، بوستر فيلم كل ساعة، بوست مسلسل كل ساعتين. **الـ 3 كرونات القديمة اتوقفت 2026-11-30 ~20:39 EET** (بموافقة آدم) — متعيدش تشغيلها. التعليق الأول لسه يدوي من موبايل آدم (التوكن ناقصه صلاحيتين). التفاصيل في §21.
@@ -32,8 +32,8 @@
 - **قراراته نهائية:** لما يقول "سيبك من كذا" أو "متعملش كذا تاني"، ده قرار — متناقشوش ولا ترجع الحاجة اللي شالها.
 - **لما يقول إن حاجة بتاعته، صدّقه واشتغل** — متعيدش النقاش (مثال: أكد إن فيديوهات "الرسالة الأخيرة" بتاعته).
 - **متعملش حسابات ولا توافق على شروط ولا تختار دولة/عملة/ضرايب/دفع بالنيابة عنه** من غير إذنه الصريح وبياناته هو. مصاريف بس المجانية أو اللي وافق عليها صراحة.
+- **حقوق النشر:** محتوى يملك حقوقه أو مرخّص فقط — ممنوع كليبات أفلام/مسلسلات أو أي محتوى مسروق.
 - **الـ keystore:** لو ضاع = التطبيق مينفعش يتحدث أبداً. حافظ عليه وخلّيه ظاهر في كل دليل.
-- الكود دا ابقي ضيفه في قسم جديد main.py دي قنوات ادام البث المباشر وافلام ومسلسلات ضيف كل شيء مع القسم الخاص به والبث المباشر في قسم ثاني جديد
 
 ---
 
@@ -63,6 +63,7 @@
 22. [IPTV + الأسطورة TV](#22-iptv--الأسطورة-tv)
 23. [Working on the source — الشغل على السورس (دليل عملي)](#23-working-on-the-source--الشغل-على-السورس-دليل-عملي)
 24. [Adding a new source — إضافة مصدر محتوى جديد](#24-adding-a-new-source--إضافة-مصدر-محتوى-جديد)
+25. [النشر اليدوي على فيسبوك من الأدمن — v1.69](#25-النشر-اليدوي-على-فيسبوك-من-الأدمن--v169)
 
 ---
 
@@ -105,6 +106,7 @@
 | v1.66 | 67 | **الكتالوج الدائم** (ملف رئيسي `movies-catalog.json` على GitHub — الـ Action بيدمج trending صفحات 0–9 كل 6 ساعات، من غير cap؛ التطبيق بيدمج والـ cap ‏500→20000 — **مفيش فيلم/مسلسل بيتمسح أبداً**) + **مشاركة بالرابط العميق** + **إصلاح الإشعارات** (إذن + زر تجربة + إعادة تسليح بعد الـ reboot) + **قسم أجنبي مستقل** (`ForeignSeriesActivity` + زر سابع في الشريط السفلي 📺). |
 | v1.67 | 68 | **TMDB مصدر تاني — إضافي فقط، Prince هو الأساسي ومتلمسش.** ‏`tmdb-catalog.json` بيتحصد من هنا (المفتاح server-side بس، مينفعش يدخل الـ APK أبداً)؛ التشغيل VidLink أولاً بـ TMDB id ثم VidSrc؛ وPrince بيقع على VidSrc بـ imdbId لو `/api/sources` فشل. |
 | v1.68 | 69 | إصلاح الأداء (§2 فوق). |
+| v1.69 | 70 | **لوحة النشر اليدوي على فيسبوك من الأدمن (§25)** — توكين الصفحة بيتكتب في الأدمن (محفوظ على الموبايل بس، XOR+Base64)، لصق لينك حلقة أو اختيار مسلسل + حلقة، الكابشن بيتولّد وبيتعدّل، والفيديو بيتحوّل لعمودي 1080×1920 وبيتنشر كريل من الموبايل نفسه. **مبني محلياً 2026-12-01 (APK ‏5,298,346 بايت، MD5 ‏`bc3f63b0c943802841ec1edc5e4461c7`) — لسه متنشرش على صفحة التحميل ولا اتجرب على موبايل آدم.** |
 
 ### v1.47 (versionCode 48) — تاريخ (LIVE على اللينك من 2026-11-26 ~14:10 EET)
 - **تم التحقق الحي 2026-11-26 ~14:10 EET:** `https://cinereelsapp.github.io/` = **HTTP 200** وبتقول **Version v1.47**، و`https://cinereelsapp.github.io/CineReels-v1.47.apk` = **HTTP 200**، الحجم **1,366,122 بايت**، MD5 = **`7b7eafe61ad22b236abd5291b7274f5f`** (مطابق للـ build). الرفع commit `1567611` في ريبو `CineReelsApp/CineReelsApp.github.io` (APK + AAB + index.html). الـ AAB MD5 `1ef97634f846c050a36ab0cf8e650f07`.
@@ -810,7 +812,9 @@ NOTE CineReels — The Last Message — Episode 3 — Arabic subtitles — the A
 | **خبز روابط tokenized/مشفرة في الـ manifest** | بتنتهي صلاحيتها وبتكسر الحلقات. | جلب طازج وقت التشغيل (§12). |
 | **CinePro Core على Cloudflare Workers** | سيرفر Node عادي (listen + fs + مفيش default export) — مستحيل يشتغل على Workers. | Prince embed (§20)؛ Vercel/Railway برضه ميتين (NO_SOURCES_AVAILABLE). |
 | **Render (استضافة مجانية)** | بيطلب كارت بنكي حتى على الخطة المجانية — آدم معندوش كارت. | مفيش — متودّيهوش Render تاني. |
-| **CLIP thumbnails (توليد ثمبنيلز بالـ AI)** | آدم رفض النتيجة ("لا مش حلو") 2026-11-25 — الـ workflow اتمسح والثمبنيلز اترجعت. | متعيدش تفعيله إلا لو آدم طلب. 
+| **CLIP thumbnails (توليد ثمبنيلز بالـ AI)** | آدم رفض النتيجة ("لا مش حلو") 2026-11-25 — الـ workflow اتمسح والثمبنيلز اترجعت. | متعيدش تفعيله إلا لو آدم طلب. |
+| **سحب ستريمات الأسطورة TV لتطبيقات آدم** | إعادة بث غير مرخّصة لقنوات مدفوعة = قرصنة. آدم طلب مرتين واترفض. | جدول مباريات + قنوات مجانية قانونية (§22.2). |
+
 ---
 
 ## 16. أسئلة وقرارات معلّقة عند آدم
@@ -834,7 +838,9 @@ NOTE CineReels — The Last Message — Episode 3 — Arabic subtitles — the A
 17. **بوسترات NetShort** (الإصلاح اتدفع 2026-11-26 07:40 EET) — آدم لسه مأكدش إنها ظهرت.
 18. **فيسبوك — بعد الـ 16 فيديو يخلصوا: نعيد من الأول ولا نوقف؟** — لسه مقررش (القايمة فاضية من 2026-11-30 — شوف §21.1). + الـ pin بتاع تعليق ep1/ep2 (خطوة آدم على موبايله) + إعداد الصفحة (صورة/cover/intro/لينك) — شوف §21.1.
 19. **اختبارات موبايل آدم (v1.66–v1.68 — لسه متأكدش):** سلاسة التنقل بين الأقسام + شاشة التحميل البارد + وصول حلقات جديدة والتطبيق مفتوح (v1.68)؛ تشغيل أفلام TMDB + قسم المسلسلات الأجنبية (v1.66–v1.67)؛ زر تجربة الإشعارات + روابط المشاركة العميقة (v1.66).
-20. **آدم لسه مختارش من قايمة الـ 22 فكرة مزايا جديدة** (اتعرضت 2026-11-30 ~07:40 EET — أبرزها: watchlist، استئناف المشاهدة، مكافأة نقاط يومية، متابعة مسلسل + إشعار). **اعرض الأفكار كقايمة مرقّمة وخليه يختار — متبنِش حاجة محدش اختارها.*
+20. **آدم لسه مختارش من قايمة الـ 22 فكرة مزايا جديدة** (اتعرضت 2026-11-30 ~07:40 EET — أبرزها: watchlist، استئناف المشاهدة، مكافأة نقاط يومية، متابعة مسلسل + إشعار). **اعرض الأفكار كقايمة مرقّمة وخليه يختار — متبنِش حاجة محدش اختارها.**
+19. **البديل القانوني للـ IPTV (جدول مباريات + قنوات رياضية مجانية)** — معروض على آدم 2026-11-26، لسه مستني رده. (الأسطورة TV: حدّ صارم — §22.2.)
+
 ## 17. سياسة الأسرار
 
 **القاعدة: لا قيمة سرّية في أي ملف عام أو أي شات — أبداً.**
@@ -1055,7 +1061,215 @@ python3 tools/sign_manifest.py ~/workspace/your_files/cinereels/github-videos/vi
 - **الأذونات تقيلة:** REQUEST_INSTALL_PACKAGES، REQUEST_DELETE_PACKAGES، QUERY_ALL_PACKAGES، MANAGE_EXTERNAL_STORAGE، SYSTEM_ALERT_WINDOW، REQUEST_IGNORE_BATTERY_OPTIMIZATIONS — التطبيق يقدر يثبّت APKs تانية. **متديلوش كل الأذونات دي من غير تفكير.**
 - **الأفلام:** نفس القصة — صفر مفردات أفلام في الـ APK (لا أفلام/مسلسلات/حلقة/TMDB؛ بس token "movies" واحد + `android.graphics.Movie` بتاع الفريموورك) — قسم الأفلام 100% من نفس الـ backend المقفول.
 - **الطريق اللي لقيناه على GitHub (2026-11-26 ~14:35 EET):** ريبو عام **`x7007x/ostora-tv-client`** (Python، نجمة واحدة، اتعمل 2026-10-16) بيعيد تنفيذ سلسلة الشبكة كاملة: DoH TXT bootstrap (`start.ver6.top`) → base64 → AES-256-CBC decrypt → base64 → zlib → JSON config (الموقع، لينك تحديث الـ APK، لينك popup، API hosts x0–x9) → video API `/api/v6.2/main` + `/api/v6.2/category/{id}` (headers `id` + User-Agent) → base64 → AES → JSON (سيرفرات → تصنيفات → ستريمات؛ الروابط بصيغة `NNN<F>https://…m3u8` أو `redirect.m3u8` 302).
-- **اتأكد حي من هنا:** الـ bootstrap config بيتحلّل دلوقتي (10 API hosts موجودين)؛ واختبار محدود (أسماء السيرفرات + التصنيفات بس، من غير أي روابط ستريم): **24 سيرفر** (سيرفر البث الرئيسي، أهداف وملخصات، المسلسلات العربية، الأفلام العربية/الأجنبية، المسلسلات التركية/الأجنبية…)
+- **اتأكد حي من هنا:** الـ bootstrap config بيتحلّل دلوقتي (10 API hosts موجودين)؛ واختبار محدود (أسماء السيرفرات + التصنيفات بس، من غير أي روابط ستريم): **24 سيرفر** (سيرفر البث الرئيسي، أهداف وملخصات، المسلسلات العربية، الأفلام العربية/الأجنبية، المسلسلات التركية/الأجنبية…) وأول سيرفر فيه **54 تصنيف** منهم قنوات الأخبار، قنوات الرياضة المصرية، **بى ان سبورت FHD/HD/SD/LOW**، ألوان الرياضية، ثمانية الرياضية، SHAHID SPORTS، ستارز بلاى سبورت. **الخطوة دي وقفت عند أسماء التصنيفات — مفيش روابط ستريم اتجابت، ومفيش حاجة اتشغّلت، ومفيش حاجة اتوصّلت بتطبيق آدم.**
+- **⛔ حدّ صارم — ممنوع تجاوزه:** الستريمات دي **إعادة بث غير مرخّصة لقنوات مدفوعة (beIN وغيرها)** — سحبها لتطبيق آدم هيبقى قرصنة. **آدم طلب مرتين (14:51 + 14:53 EET) نحطها في تطبيق الـ IPTV بتاعه ("حطها في التطبيق بتاعي" / "انا مسؤال وبقولك حطها وهشلها") — واترفض مرتين.** البديل القانوني المعروض (جدول مباريات + قنوات رياضية مجانية) — لسه مستني رده. **الجزء القابل لإعادة الاستخدام هو المعمارية بس** (DoH bootstrap + config مشفر + category API) لـ backend قانوني خاص بآدم — مش الستريمات.
+- **ملفات الشغل:** `~/workspace/your_files/iptv/ostora-check/` (الـ dex المستخرج، resources.txt، manifest.txt، ملاحظات الفحص).
+
+
+## 23. Working on the source — الشغل على السورس (دليل عملي)
+
+> **For the next person (human or AI) who picks up this source.** Everything below is verified against the v1.68 code in `CineReelsApp/cinereels-app` (or the local staging copy in `files/cinereels/source-staging/cinereels-app/`). Do not guess file names — they are all real. The guide is in English so any AI can follow it; Arabic terms are kept where Adam uses them (series names, section names).
+
+### 23.1 The project at a glance
+
+- **What it is:** a native Java Android app, package `com.cinereels.app`, **no Gradle, no Flutter, no Kotlin**. It is built with the Android command-line tools directly: `aapt2` (resources) + `javac` (compile) + `d8`/`R8` (dex) + `zipalign` + `apksigner`.
+- **Where the source lives:** private repo **`CineReelsApp/cinereels-app`** (branch `main`) — see §3 for the access warning (the GitHub connector cannot reach it yet; the browser is the route until Adam extends the GitHub App install). Local working copy: `~/workspace/goals/cinereels-short-video-app/files/cinereels-apk/` (symlinked as `~/workspace/your_files/cinereels-apk/`). Clean staging copy: `files/cinereels/source-staging/cinereels-app/`.
+- **Key files (v1.68):** `src/com/cinereels/app/` — 43 `.java` files; `res/` — 9 files (layouts, `values/strings.xml` EN + `values-ar/strings.xml` AR, drawables); `assets/` — `videos.enc` (encrypted manifest, §6), `login_bg.mp4`, 16 bundled `.vtt` subtitle files; `AndroidManifest.xml`; `build.sh`; `proguard-rules.pro`; `encrypt_manifest.sh`; `tools/` (`auto_publish_action.py`, `sign_manifest.py` — historical).
+- **The keystore is NOT in the repo.** It lives at `~/workspace/snake-colony-work/keystore/cinereels.keystore` (alias `cinereels`, password in `.cinereels_pass.txt` beside it). `build.sh` points at it by absolute path. **Adam must keep both — the same keystore is required for every future update on Google Play. Never push it, never put it in a source zip.**
+
+### 23.2 The dev loop — step by step
+
+1. **Edit the code** in `cinereels-apk/src/com/cinereels/app/*.java` (or `res/` for layouts/strings). Use any editor. The code is plain Java 8 — **no lambdas** (the project compiles against `android.jar` directly; there is no `LambdaMetafactory` — always use anonymous inner classes).
+2. **Build:** `cd ~/workspace/your_files/cinereels-apk && ./build.sh`. What it does, in order: `aapt2 compile` + `aapt2 link` (resources → `resources.arsc`), `javac` (with `android.jar` on the classpath), `R8` (dex + shrink, rules in `proguard-rules.pro`), `zipalign`, `apksigner` (JDK 17 — `~/workspace/snake-colony-work/jdk17/bin` must be in `PATH`; the build tools are at `~/workspace/snake-colony-work/android-sdk/build-tools/34.0.0/`). Output: `out/CineReels-vX.Y.apk` + `out/CineReels-vX.Y.aab`. Build time is ~1 minute.
+3. **Verify the build (mandatory before sending anything):**
+   ```bash
+   aapt2 dump badging out/CineReels-vX.Y.apk | grep -E "package:|version"   # versionCode/versionName must be right
+   unzip -o -q out/CineReels-vX.Y.apk classes.dex -d /tmp/dexcheck
+   dexdump /tmp/dexcheck/classes.dex | grep -A2 "HomeActivity" | grep "<init>"  # every Activity must keep its zero-arg constructor (R8 rule, §23.6)
+   apksigner verify --print-certs out/CineReels-vX.Y.apk   # same certificate fingerprint every time (SHA-256 28:DF:4A:3D…)
+   ```
+   Note: `classes.dex` inside the APK is **DEFLATED** (compressed) — grepping the raw APK file returns 0; always extract the dex first. Same for Arabic strings: `strings` on the dex misses UTF-8 Arabic — check the resources instead.
+4. **Install and test on the phone** (Adam's phone is the test device — there is no emulator here):
+   ```bash
+   adb install -r out/CineReels-vX.Y.apk
+   ```
+   Or send the APK link from the download page (§5) and let Adam install it. Test every changed screen on the phone: open it, tap through it, go back, rotate, kill the app and reopen. **Never claim a fix works until it was seen on the phone** — desktop-only checks have failed twice.
+5. **Bump the version** (before every release): two places, always together — `AndroidManifest.xml` (`android:versionCode` +1, `android:versionName` e.g. `1.69`) **and** `build.sh` (`VER="1.69"`). The version in `version.json` on the download page is updated at release time (§5).
+6. **Release** (§5): upload the APK + AAB + updated `index.html` to repo **`CineReelsApp/CineReelsApp.github.io`** (org, root, main) **from the browser** (Add file → Upload files; Environment 2 is the most reliable). Commit message: `CineReels vX.Y`. Then upload **`version.json` LAST** (after everything else). Then verify live with curl before sending Adam the link:
+   ```bash
+   curl -sI https://cinereelsapp.github.io/CineReels-vX.Y.apk   # must be HTTP 200 + right size
+   curl -s https://cinereelsapp.github.io/CineReels-vX.Y.apk -o /tmp/check.apk && md5sum /tmp/check.apk   # must match the local build MD5
+   curl -s https://cinereelsapp.github.io/ | grep "vX.Y"
+   ```
+   (GitHub Pages lags a few minutes after the commit — a temporary 404 is normal; re-check after ~75 seconds.) **Send Adam the page link only — never the APK as a chat attachment** (his explicit decision, 2026-11-26).
+7. **Sync the staging copy** (`files/cinereels/source-staging/cinereels-app/`): copy the changed source files there (rsync, excluding `out/`, `*.apk`, `*.aab`, keystore, password files, `manifest-plain/`), update its `README.md` + `HANDOVER.md`, and **rebuild from staging once** to prove the snapshot is complete — the staging APK's contents must match the live release (same file list + sizes; the overall MD5 differs only because of zip timestamps). Then delete the build outputs from staging (staging is source only). When the repo is reachable again, push the staging tree to `CineReelsApp/cinereels-app` main.
+8. **Record it:** update this guide (§2 + the version table) and `~/MEMORY.md` immediately — MEMORY.md is the shared channel between chats (Adam's rule, 2026-11-27).
+
+### 23.3 ADD A CHANNEL — worked end to end
+
+"Channel" here means what Adam means: **a new content channel/section in the app** — e.g. a new section in the home feed, a new bottom-nav tab, or a new content provider (for a new *provider*, see §24 — it is a bigger job). The worked example below adds a new section the way the **Foreign Series section was added in v1.66** (`ForeignSeriesActivity.java`, 598 lines — use it as the template; copy it, do not start from scratch).
+
+**The exact order of steps:**
+
+1. **Decide what the channel is.** Three kinds exist in this app, and they touch different files:
+   - **A new section Activity** (own screen + bottom-nav tab) — the v1.66 pattern, steps 2–7 below.
+   - **A new category inside the home feed** (no new Activity) — only steps 2 + 7 below (add the category to the manifest; `HomeActivity` builds the chips automatically).
+   - **A new content provider** (new API) — §24, not this section.
+2. **Strings first.** Add the new keys to **BOTH** `res/values/strings.xml` (English) **and** `res/values-ar/strings.xml` (Arabic), with identical key names. At v1.68 both files have **386 keys and must stay in sync** — count them after every edit (`grep -c "<string" res/values/strings.xml` vs `res/values-ar/strings.xml`). For a new section you need at least: `nav_<name>` (bottom-nav label), `section_<name>` (screen title), plus any button/hint strings the screen uses (e.g. `prince_refresh`, `prince_loading_series` in the Foreign Series case).
+3. **Create the Activity.** Copy `src/com/cinereels/app/ForeignSeriesActivity.java` to `src/com/cinereels/app/<NewName>Activity.java` and adapt it. The template gives you, for free: extends `BaseActivity` (bottom nav + theme + edge-to-edge insets), `PAGE_SIZE = 7`, a grid + `pagerBar` (numbered pagination) + `searchBox` with a 200 ms debounce, and the `loadTvPool()` / `fetchTvPool()` pattern that loads items from a provider client (`PrinceMovies.loadTvCatalog()` / `fetchTvPool()` in the template — replace with your source, §24). Rename the class, the layout references, and the string keys. **Keep the class name ending in `Activity`.**
+4. **Register it in `AndroidManifest.xml`:** add `<activity android:name=".<NewName>Activity" android:exported="false" />` inside `<application>`. Without this the app crashes the moment the section is opened (`ActivityNotFoundException`).
+5. **Add the bottom-nav item** in `src/com/cinereels/app/BaseActivity.java` (~lines 629–639). There are **two parallel arrays** — the label array (from `R.string.nav_*`) and the Activity-class array. Add your entry to **both arrays at the same position** (7 items at v1.68: `nav_home`→`HomeActivity`, `nav_search`→`SearchActivity`, `nav_favorites`→`FavoritesActivity`, `nav_history`→`HistoryActivity`, `nav_movies`→`MoviesActivity`, `nav_foreign_series`→`ForeignSeriesActivity`, `nav_profile`→`ProfileActivity`). A mismatch between the two arrays opens the wrong screen.
+6. **Wire the data.** If the section shows manifest content (series/movies by category), no new data code is needed — `HomeActivity` and the section Activities read the manifest through `ManifestLoader`. If it shows provider content (like Foreign Series), wire the provider client call in `loadTvPool()` (see §24 for how a provider client works). If it needs a **new manifest category**, add it to the `categories` array in the manifest (`id`, `title_en`, `title_ar`) — see §6 for the decrypt → edit → encrypt → push cycle. **Strict filter:** an episode whose category is not in the `categories` list is hidden from the public feed; a missing/unknown category becomes `uncategorized` (Admin-only, never public).
+7. **Build, install, verify on the phone (each step, in order):**
+   - The new nav item appears with the right label in both languages (switch the app language in Profile → English | العربية).
+   - Tapping it opens the new screen (no crash — a missing `AndroidManifest` registration crashes here).
+   - The grid loads items; pagination works (page 2 shows different items); search filters live (200 ms debounce).
+   - Back returns to Home (activities are reused with `REORDER_TO_FRONT` since v1.68 — no reload flash).
+   - Kill the app, reopen, open the section again — it still works (no stale-cache crash).
+8. **Bump the version + release** (§23.2 steps 5–6). If the channel is a new section, the download page does **not** need a new card — the app shows it. If Adam wants it advertised, add a card to `index.html` on the download page (the "New series all the time / مسلسلات جديدة على طول" card is the current pattern — the old "25 free episodes" card was removed 2026-11-28).
+
+### 23.4 Adding a new series (short version — full detail in §18 + §7.1)
+
+1. Get the episodes as files (Adam uploads them) or import from a provider (§24). Upload the mp4s + cover to repo `cinereels-videos` (`videos/` + `thumbnails/`) **from the browser** (binaries cannot go through the connector).
+2. Register the series in the manifest (decrypt → edit → encrypt → push, §6): series entry (`id`, `title_ar`/`title_en`, `category`, `poster_url`, `provider`, `provider_source`, `provider_chapter_id` if provider-based) + one entry per episode (`video_url`, `thumbnail_url`, `subtitles_en_url`/`subtitles_ar_url` when they exist, `is_published`).
+3. Subtitles: the auto-translate GitHub Action (§7.1) generates EN+AR `.vtt` files automatically for episodes that have a downloadable `video_url` — **except** expiring-provider series (NetShort/ShortMax/GoodShort), which never get auto subtitles. For Adam's own series with burned-in subtitles, set `burned_subs: true` and no VTT is needed.
+4. Verify: the series appears in Home/Library, episode 1 plays, subtitles appear, and the daily-watch cron (§7.1) flags it if subtitles are stuck >24h.
+
+### 23.5 Adding a movie source (short version — full detail in §24)
+
+Movies come from **Prince Movies API** (`PrinceMovies.java` — trending/info/sources) and **TMDB** (`tmdb-catalog.json`, harvested from here, key server-side only). Adding a *new movie source* means adding a new provider client (§24) or a new embed provider in `PrinceMovies.sources()` (VidLink is first by Adam's explicit choice; AutoEmbed is the Arabic-subtitle route). **There is no free direct-link source for new foreign movies** — that is a verified dead end, not a task to retry (see §20.4).
+
+### 23.6 Rules that must NEVER be broken
+
+- **No lambdas.** Compile is against `android.jar` directly — anonymous inner classes only.
+- **R8 must keep every Activity's zero-arg constructor.** `proguard-rules.pro` has the `-keep` rule for `<init>();` — if a build ever drops it, the app dies on launch with `Unable to instantiate activity ... has no zero argument constructor` (happened v1.2–v1.6).
+- **Gravity.LEFT, not START.** RTL layouts break with `START` in this codebase.
+- **Strings EN/AR in sync.** Both `strings.xml` files must have the same keys (386/386 at v1.68). A missing Arabic key shows the English text; a missing English key can crash the lookup.
+- **`classes.dex` is DEFLATED.** Never grep the raw APK — extract the dex first.
+- **Manifest decrypt via Python base64 + openssl on raw bytes** — never `openssl enc -d -base64` on the ~1 MB single-line file (§6).
+- **Never print, copy, or upload the manifest key** (or any secret, key, password, or token). Write only *where* a secret lives, never its value (§17).
+- **Keystore + password file never pushed, never in a source zip** (§3).
+- **Tokenized/expiring stream URLs are never baked into the manifest** — live-fetch only (§24).
+- **Provider series videos are never re-uploaded to Facebook** — only Adam's own videos go to the Page (§21).
+- **Never delete a movie or series from the catalog** — the catalog is permanent (Adam, 2026-11-29); search must find a film even on "page 900".
+- **Do not re-open closed experiments:** the Monetag Android SDK (closed 2026-11-29 — SmartLink only), the real-AdMob Gradle build (blocked — the egress proxy cannot reach Maven Central), Render (needs a card), Cloudflare Workers for CinePro Core (impossible — plain Node server), DramaBos (all endpoints 404).
+
+---
+
+## 24. Adding a new source — إضافة مصدر محتوى جديد
+
+> **For the next person (human or AI) who needs to add a content source** — e.g. a new short-drama API like ReelShort/DramaBox, or a new movie/embed source like Prince. Everything below is read from the v1.68 code (`ApiShort.java`, `PrinceMovies.java`, `ProviderFetcher.java`, `ProviderStreams.java`, `AdminActivity.java`, `SeriesActivity.java`, `FeedActivity.java`, `SeriesImporter.java`). Do not guess endpoint shapes — verify them live first (step 1).
+
+### 24.1 How the existing sources work today
+
+| Source | How the app talks to it | Stable (bakeable) or expiring (live-fetch only) | Status |
+|---|---|---|---|
+| **APIShort** — `https://apishort.com/v1`, **no key needed from the app** (anonymous calls work). Providers: `reelshort`, `dramabox`, `shortmax`, `netshort`, `goodshort` (constants in `ApiShort.java`). | `ApiShort.java` — `fetchRandom(provider, knownBookIds)` for Admin import; `resolveApiShort(provider, bookId, chapterId, …)` for playback via `ProviderStreams`. | **FREE group (bakeable):** ReelShort + DramaBox — direct stable mp4s. **EXPIRING group (live-fetch only):** ShortMax + NetShort + GoodShort — tokenized URLs, **~8h expiry**, never baked. | **Live.** Quota: 100/day free tier, read from `X-RateLimit-Limit/Remaining/Reset` headers on every response (`ProviderFetcher.fetchJson` → `ApiShort.recordQuotaHeaders`), shown in Admin, persisted in `Store` (`apishort_quota_*`). One 50-ep series costs ≈ 53 calls — budget the quota. |
+| **Prince Movies API** — `https://movieapi.princetechn.com/`, no auth. | `PrinceMovies.java` — `trending()` (18/page), `fetchPool()`, `fetchTvPool()`, `fetchMasterCatalog()`, `fetchTmdbCatalog()`, `sources(subjectId)`. | Embed pages (WebView), not direct files. `/api/trending` returns a **random sample on every call** — never rely on stable order. `/api/search` is flaky. | **Live, primary movie source.** `sources()` returns 5 embed providers; **VidLink is first** (Adam's explicit choice), AutoEmbed second — AutoEmbed is the working Arabic-subtitle route (Captions → Search → العربية → OpenSubtitles). |
+| **TMDB** — free Developer key, **server-side only, never in the APK**. | Harvested **from here** (not from the phone) into `tmdb-catalog.json` in repo `cinereels-videos` (141 titles, 69 movies / 72 TV, 2026-11-30; daily refresh cron `cinereels-tmdb-catalog-refresh`). App reads the catalog via `PrinceMovies.fetchTmdbCatalog()`. | Catalog JSON (stable). Playback is embeds: **VidLink first by TMDB id** (`https://vidlink.pro/movie/{id}`, TV `…/tv/{id}/1/1`), **VidSrc second** (`https://embed.vidsrc.pk/movies/{id}`); Prince falls back to VidSrc by `imdbId` if `/api/sources` fails. | **Live, additive only** — Prince is untouched and primary. Free key carries revocation risk (commercial use is against TMDB's free terms); the $149/month commercial plan is **rejected — do not pay**. |
+| **Anichin** — direct mp4s, no key. | `Anichin.java` — DramaBox + ReelShort + ShortMax + NetShort. `ProviderStreams.resolveAnichin(...)`. | Direct mp4s. | Live, third route in the Admin picker. |
+| **Sansekai API** — `https://api.sansekai.my.id/api`. | `ProviderFetcher.java` — 7 providers (`PLAYABLE`: reelshort, dramabox, netshort, freereels, mydrama, pinedrama, flickreels). | Mixed (see §12 for the per-provider verdicts). | **DOWN — bandwidth-blocked.** Every call fails now. Code is kept as a fallback; do not build new work on it. |
+| **DramaBos** | `custom.dramabos` connector. | — | **Dead — every documented endpoint 404s** (including the docs page). Do not spend time on it. |
+| **narto-drama.com** (Adam's own site) | `SeriesImporter.java` — fetches the detail page **on the phone** (the site's VPN/proxy wall blocks datacenter IPs, not phones) and parses episode links (`/detail/watch/<slug>/<n>`) from the HTML. Episodes play through the site's own web player (`WebPlayerActivity`, `Video.webPage = true`). | Web pages, resolved at play time. | Live for Adam's own series. |
+
+**Per-provider endpoint shapes (APIShort — from the `ApiShort.java` header, all verified live 2026-11-24–26):**
+- **ReelShort:** `GET /v1/reelshort/search?q=..` → `results[{id,title,pic,chapters}]`; `detail/{bookId}`; `chapters/{bookId}` → `chapters[{id,name,duration}]`; `play/{bookId}?chapter_id=..` → `streams[]`. **Use the 540p `-ld` URL (H264). Never the 720p `-sd` URL (H265 = black screen on Adam's phone).**
+- **DramaBox:** `videoUrl540` direct mp4s, verified 74/74 (HEAD 200, H264 540x960).
+- **ShortMax:** `GET /v1/shortmax/api/v1/popular?lang=id&page=1`; `detail/{code}`; `alleps/{code}` → `data.episodes[{episode,duration,video_480,video_720,video_1080}]` — **the video fields are nested under a `video` object** in the live response (top-level-only reads return null). Streams are plain HLS (no `EXT-X-KEY`).
+- **NetShort:** `GET /v1/netshort/api/search?lang=en&q=..&page=1`; `drama/{shortPlayId}`; `watch/{shortPlayId}/{ep}` → `data.videoUrl` (direct mp4) **+ `data.subtitles[{lang,url}]`** (an `en_US` subtitle URL comes back with the stream).
+- **GoodShort:** search needs a **2+ word query**; detail = `/v1/goodshort/book/{id}?lang=en`; episodes = `/v1/goodshort/chapters/{id}?lang=en` (NOT `/detail` or `/allepisodes` — both 404). Chapters return **signed HLS m3u8 with an expiry token** — live-fetch only. 3,000+ dramas, 12 languages.
+
+**The honest limit (tell Adam this, do not work around it):** there is **no free direct-link source for NEW foreign movies** like APIShort is for dramas. TMDB is a catalog, not a stream source; the embed providers are the playback route; the CinePro Core server route is dead from cloud hosts because provider sites refuse datacenter IPs (see §20.4).
+
+### 24.2 Exact steps to add a new source — end to end
+
+**Step 1 — Research and verify the provider FIRST (before writing any code).**
+- Find the provider's real API (or site) and test it **from a phone or a real browser — never from a datacenter shell alone**. Provider sites and APIs routinely refuse datacenter IPs (403 / empty responses) while serving phones fine — Sansekai and the CinePro providers both proved this. If the only test you have is `curl` from here and it returns 403, that proves nothing about the phone.
+- Record, in writing (in this guide + `~/MEMORY.md`): base URL, search/list endpoint, detail endpoint, episodes/chapters endpoint, play/stream endpoint, the exact JSON shapes (field names for id, title, poster, episode count, duration, stream URL), whether stream URLs are **stable or tokenized** (and the expiry time — ShortMax is ~8h), the **video codec** (H264 plays; **H265 = black screen** on Adam's phone — verify with `ffprobe` on a sample), whether subtitles come with the stream, whether auth is needed (key? quota? rate limit?), and the per-call cost against any free tier.
+- **Decide the class before coding:** if the URLs are tokenized, the source is **expiring** — it can never be baked and never gets auto subtitles (step 7). If the provider needs a key, the key **never goes in the APK** (step 8).
+
+**Step 2 — Pick the client pattern (which existing class to extend).**
+- **Short-drama API with search/detail/chapters/play** (like APIShort) → extend **`ApiShort.java`**. This is the normal case.
+- **Movie/embed source with trending/info/sources** (like Prince) → extend **`PrinceMovies.java`** (`sources()` + embed-URL builders like `vidLinkEmbedUrl()` / `vidSrcEmbedUrl()`).
+- **A site to scrape** (like narto-drama.com, no API) → write a new importer class like **`SeriesImporter.java`** (`fetchPage()` with a browser User-Agent + tolerant regex `parse()`; never crash on unexpected HTML — return an empty result and let the caller report "could not read the link").
+
+**Step 3 — Add the provider constant and register it.**
+- In the client class: `public static final String NEWPROV = "newprov";` (lowercase slug — the slug is stored in the manifest and in prefs, so it must be stable forever).
+- In **`ProviderFetcher.java`**: add the display name in `displayName()` (proper noun, same in Arabic and English), and the language tags in `langFor()` / `audioLangFor()` (which `lang=` the provider's API accepts — some reject `ar`; NetShort needs `id`, FreeReels/MyDrama need `en`).
+- In **`ApiShort.java`**: add the slug to the right group array — `PLAYABLE_FREE` (stable direct streams, bakeable) **or** `PLAYABLE_EXPIRING` (tokenized URLs) — and to `PLAYABLE` (all). If the URLs expire, also add the slug to `isExpiring()`. This is what makes the provider appear in the **Admin source picker** (`AdminActivity.java` ~lines 640–760): the picker has 4 groups — `"free"` (ReelShort + DramaBox), `"apishort"` (ShortMax + NetShort + GoodShort), `"anichin"` (Anichin providers), `"sansekai"` (the 7 original providers, down now) — and the provider dropdown list is chosen per group.
+- **Do not** add a provider to the picker until its fetch AND its resolve both work (steps 4–5) — a picker entry that crashes on tap is worse than no entry.
+
+**Step 4 — Implement the fetch (Admin import).**
+- Mirror `ApiShort.fetchRandom(provider, knownBookIds)` / `ProviderFetcher.fetchRandom(provider, knownBookIds, knownTitles)`: fetch the list, pick a random series **not already in the catalog** (dedupe by `bookId` AND by normalized title), fetch its details (title, poster, episode count, description), and return a `ProviderFetcher.Result` — `provider`, `bookId`, `titleAr`/`titleEn`, `posterUrl`, `descAr`/`descEn`, `episodeCount`, `source` (`"apishort"` / `"anichin"` / `"sansekai"` — playback resolves through the same source), plus `chapterIds` (per-episode chapter ids, aligned to episode numbers, index 0 = episode 1) and `durations` in seconds when the source uses chapter ids.
+- **Parse tolerantly** (the `ProviderFetcher` header says why): unwrap `"data"`/`"result"`, walk the whole document for candidate objects (anything with an id-like + title-like field), try several candidate key names for every field. **If the API's shape changes, the fetch must fail cleanly (return null) instead of crashing.** Rate limits: respect them (Sansekai was 5 req/min with 429 aborting the fetch; APIShort is 100/day — record the `X-RateLimit-*` headers on every response).
+- Streams are **never** fetched here — they are resolved at playback time (step 5).
+
+**Step 5 — Implement the resolve (playback).**
+- Mirror `ProviderStreams.resolveApiShort(provider, bookId, chapterId, …)` / `resolve(provider, bookId, episodeNumber)` / `resolveAnichin(...)` in **`ProviderStreams.java`**: given (provider, bookId, episode number) return a `StreamResult(url, subEnUrl)` — the playable URL plus an optional fresh subtitle URL (NetShort's watch response returns one).
+- **Expiring providers:** resolve a fresh URL at play time and cache it **in memory only** (TTL 4h — the `ApiShort.CACHE` pattern). **Never persist it, never bake it into the manifest.**
+- **Stable providers:** the URL may be baked, but the import still stores no `videoUrl` and resolves at playback like every other provider episode (the v1.33 pattern — one code path for all).
+- **Wire the call site:** `SeriesActivity.java` ~line 769 and `FeedActivity.java` ~line 597 branch on `provider_source` — `"apishort"` → `resolveApiShort`, `"anichin"` → `resolveAnichin`, otherwise → `resolve`. Add the new source to the right branch (or let it fall into the default `resolve` path if you implemented it there).
+
+**Step 6 — Manifest fields for a series from the new source.**
+- A series entry in the manifest carries: `provider` (the slug from step 3), `provider_source` (`"apishort"` / `"anichin"` / `"sansekai"` — which client resolves it), `provider_chapter_id` (per-episode chapter ids, only when the source uses them), and per episode: `video_url` (**empty `""` for expiring providers — deliberately; a stable H264 mp4 may be baked**), `subtitles_en_url` / `subtitles_ar_url` (empty until the Action generates them — step 7). The Admin import writes these fields; the auto-publish Action (`tools/auto_publish_action.py` in the `cinereels-videos` mirror) registers new episodes.
+- Push cycle: decrypt → edit → encrypt → push `videos.enc` (§6). **Never push a plaintext manifest.**
+
+**Step 7 — Subtitles.**
+- The **auto-translate GitHub Action** (§7.1) only works on episodes with a **downloadable `video_url`** — it downloads the audio, transcribes with Whisper, translates with Argos, and writes EN+AR `.vtt` files into the manifest. **Expiring-provider series NEVER get auto subtitles** (their `video_url` is baked empty on purpose — that is the NetShort/ShortMax/GoodShort rule, and it applies to any new expiring source too).
+- If the new source is bakeable, subtitles appear automatically (and the daily-watch cron flags the series if subtitles are stuck >24h). If it is expiring, subtitles must come from the provider itself (e.g. NetShort's `en_US` subtitle URL in the watch response, returned as `subEnUrl` in step 5) or be burned into the video (`burned_subs: true`, no VTT needed).
+
+**Step 8 — Test on the phone, step by step (do not skip any).**
+1. Admin → pick the source group → pick the new provider → fetch random → the preview shows a real title, poster, and episode count (not a crash, not an empty card).
+2. Confirm the import → the series appears in Home / Library.
+3. Open episode 1 → **the stream actually plays** (not just loads — watch 10 seconds; check the audio is in the expected language).
+4. Subtitles appear if the source provides them (step 7); if the source is expiring, confirm there is no stale/broken subtitle.
+5. Kill the app, reopen, play the same episode again — an expiring provider **must re-resolve live** (a cached URL that still plays after 8h means it was baked by mistake — fix it).
+6. Check the quota counter in Admin (APIShort sources) — one import must not burn the daily budget.
+7. Test on Adam's slow connection if possible (60s timeouts + 1 retry are in place since v1.62 for exactly this).
+
+**Step 9 — Ship it.**
+- Bump the version + build + release (§23.2 steps 5–6). Document the provider in the table in §24.1 (endpoints, expiry, codec, quota) and in `~/MEMORY.md` (what was verified, with dates). If the provider is a movie source, also note it in §20.
+
+### 24.3 Hard rules for sources
+
+- **Keys NEVER go in the APK.** Adam's APIShort key is harvest-only (stored in the Secure Vault, used from here for harvesting quota) — the app calls APIShort anonymously. The TMDB key is server-side only. A key in the APK is shared across all users and burns the quota for everyone.
+- **Tokenized URLs are never baked into the manifest** — live-fetch only, memory cache only (TTL 4h).
+- **Provider series videos are never re-uploaded to Facebook** — only Adam's own videos go to the Page; poster + summary posts are the accepted alternative (Adam asked three times, 2026-11-27, and the answer stayed no).
+- **H265 never plays** on Adam's phone — H264 only (ReelShort: `-ld` 540p, never `-sd` 720p).
+- **No lambdas, strings EN/AR in sync, Gravity.LEFT not START** (§23.6).
+- **Do not re-open dead sources:** DramaBos (404 everywhere), Sansekai (bandwidth-blocked), the CinePro server route (datacenter IPs refused by providers — §20.4).
+
+## 25. النشر اليدوي على فيسبوك من الأدمن — v1.69
+
+طلب آدم 2026-12-01: لوحة نشر في الأدمن + التوكين بتاعه جنبها (يقدر يغيّره لو اتغيّر)، ولما يلصق لينك مسلسل يجيب الحلقة بالكابشن والفيديو — عشان يختار حلقات بمزاجه وقت ما يحب، بدل ما يستنى النشر التلقائي المجدول.
+
+### 25.1 الاستخدام (من موبايل آدم)
+
+1. افتح **الأدمن** → كارت **«النشر على فيسبوك»** (بعد كارت استيراد مسلسل من رابط).
+2. **التوكين:** الصقه في حقل «توكين الصفحة» (باين كنقط) ودوس **«حفظ التوكين»** — الحالة بتبقى «التوكين محفوظ ✓ + أول/آخر 4 حروف بس». لو التوكين اتغيّر، الصق الجديد واحفظه (نفس الخطوة).
+3. **اختار الحلقة:** الصق لينك watch (`https://cinereelsapp.github.io/watch?series=<id>&ep=<n>`) أو لينك mp4 خام ودوس **«جلب الحلقة»** — أو اختار المسلسل + الحلقة من القايمتين. المعاينة بتورّي العنوان + رقم الحلقة + المدة، والكابشن بيتولّد في حقل **قابل للتعديل** قبل النشر. لو الحلقة اتنشرت قبل كده، سطر «اتنشر قبل كده: <لينك الريل>» بيظهر.
+4. دوس **«انشر ريل»** — سطر التقدّم بيورّي المراحل (تحميل الفيديو % ← تحويل لعمودي % ← رفع لفيسبوك % ← نشر). الزرار بيتقفل طول ما النشر شغال (مستحيل ينشر مرتين بالغلط). النجاح بيورّي لينك الريل (دوس عليه يفتح) وبيتسجّل إن الحلقة دي اتنشرت؛ الفشل بيورّي رسالة عربي واضحة (توكين غلط/منتهي، مفيش إنترنت، فشل الرفع…).
+
+### 25.2 اللي بيحصل تحت الغطا
+
+- **التوكين:** `Store.fbPageToken()` / `setFbPageToken()` — بيتخزن **في ملف SharedPreferences خاص لوحده** (`cinereels_fb`، `MODE_PRIVATE`) **مشوَّش XOR+Base64** (`Sec.obfuscate()` / `deobfuscate()` — نفس قناع `Sec.java`). **مش في الكود، مش في الـ manifest، مش في الريبو، مش في أي ملف بيتبعت.** ⚠️ **النشر التلقائي المجدول بيستخدم توكين تاني خالص** (secret `FB_PAGE_TOKEN` في ريبو `cinereels-videos`) — تغيير التوكين هنا مش بيغيّر المجدول؛ لو آدم غيّر التوكين عند فيسبوك لازم يحدّث المكانين.
+- **الكابشن:** `FbCaption.build(episode, series)` — نفس صيغة النشر التلقائي بعد إصلاح 2026-12-01: «🎬 {عنوان الحلقة} — الحلقة N» + أول جملة من `description_ar` (الحلقة، بعدين المسلسل، بعدين الإنجليزي) + «▶️ رابط المشاهدة: `https://cinereelsapp.github.io/watch?series=X&ep=N`» + «الحلقات كاملة في تطبيق CineReels — والأفلام مجانية بالكامل! حمّل التطبيق 👇» + `https://cinereelsapp.github.io/` + هاشتاج المسلسل (من العنوان العربي، ≤25 حرف) + `#سينما_البيت #CineReels #مسلسلات_قصيرة #دراما`. الكابشن بيتقص لـ 1024 حرف زي الـ auto-posts. **مفيش «من أول تعليق» أبداً** — اللينك في البوست نفسه.
+- **الفيديو:** `FbPoster.publish()` → تحميل الـ mp4 (HttpURLConnection، حد 300 MB) → `VideoTranscoder.transcode()` → رفع Reels. التحويل: MediaCodec decode → SurfaceTexture → GLES (الفيديو بيتكبّر لعرض 1080 وبيتوسّط على خلفية سودا — **pillarbox، لا شدّ ولا قصّ**، الترجمة المحروقة بتفضل باينة كلها) → H.264 ‏1080×1920 ‏5Mbps؛ **الصوت بيتنسخ زي ما هو من غير إعادة ترميز** (حلقات آدم مش محتاجة فلتر صوت). الملفات المؤقتة (المحمّل + المحوّل) بتتمسح في `finally` — نجاح أو فشل.
+- **الرفع:** `FbPoster` — نفس تدفق `fb_post.py` ‏`upload_reel()` (‏Graph v26.0): تحقق من التوكين الأول (`GET /me?fields=id,name` — بيفشل بسرعة لو التوكين بايظ)، بعدين `POST /{page-id}/video_reels` ‏`upload_phase=start` → رفع الـ bytes لـ `upload_url` في chunks ‏8MB بهيدر `Authorization: OAuth` (3 محاولات للـ chunk، والاستئناف من `uploading_phase.bytes_transfered`) → ‏`upload_phase=finish` بـ `video_state=PUBLISHED` + `description`=الكابشن → polling لحد `video_status=ready` (5 دقايق كحد أقصى؛ لو مخلصش، بيرجع `https://www.facebook.com/reel/{video_id}/` — الريل موجود وبيفتح لما المعالجة تخلص). أخطاء Graph بتتترجم لعربي: 190 = توكين غلط/منتهي، 200/10 = التوكين مش مسموح له ينشر. **التوكين مبيظهرش في أي رسالة خطأ ولا في أي log.**
+- **الحدود:** لازم mp4 مباشر — حلقة provider بتتحل live عبر `ProviderStreams` (حسب `source`: apishort/anichin/sansekai)، ولو النتيجة m3u8 أو مفيش URL، النشر بيرفض برسالة واضحة (الـ m3u8 مينفعش يتحوّل). حلقات `webPage` مينفعش تتنشر. مواصفات Reels: 3–90 ثانية — حلقات آدم 90 ثانية، على الحد بالظبط. التوكين لازم يكون عنده صلاحية `pages_manage_posts` على الصفحة.
+
+### 25.3 الملفات
+
+- `src/com/cinereels/app/FbCaption.java` (جديد) — بناء الكابشن.
+- `src/com/cinereels/app/VideoTranscoder.java` (جديد) — MediaCodec + GLES + MediaMuxer (صوت copy-through).
+- `src/com/cinereels/app/FbPoster.java` (جديد) — التحقق من التوكين + التحميل + الرفع + الـ polling.
+- `src/com/cinereels/app/AdminActivity.java` — كارت «النشر على فيسبوك» بعد كارت الاستيراد + helpers ‏(`fbApplyPicked`, `fbFindEpisode`, `fbResolveVideoUrl`, `fbRefreshTokenStatus`, `fbStageText`).
+- `src/com/cinereels/app/Store.java` — ‏`fbPageToken()` / `setFbPageToken()` / `fbPostedReel()` / `setFbPostedReel()` (ملف `cinereels_fb` الخاص).
+- `src/com/cinereels/app/Sec.java` — ‏`obfuscate()` / `deobfuscate()` (public، نفس القناع).
+- `res/values/strings.xml` + `res/values-ar/strings.xml` — ‏34 ستر جديد `fb_*`، ‏**420/420 متزامنين**.
+- **الإصدار:** v1.69 (versionCode 70) — `AndroidManifest.xml` + `build.sh` ‏VER. الـ APK ‏5,298,346 بايت، MD5 ‏`bc3f63b0c943802841ec1edc5e4461c7`؛ الـ AAB ‏5,250,317 بايت، MD5 ‏`4550d51d1043d1b1a63088fe50a4e962`؛ نفس شهادة التوقيع (SHA-256 ‏`28:DF:4A:3D…`). اتبنى محلياً 2026-12-01 ~18:46 EET واتأكد (badging ‏70/1.69، الـ 3 كلاسات في الـ dex عبر mapping.txt، الـ strings ‏420/420). **لسه متنشرش على صفحة التحميل** (النشر §5 لسه متعملش) **ولا اتجرب على موبايل آدم** — اختبار الموبايل هو اللي يثبت النشر والتحويل فعلياً (مفيش emulator هنا، والتوكين موجود على موبايله بس).
+
+---
 
 ## ملاحظات أخيرة للي هيكمل
 
@@ -1065,4 +1279,4 @@ python3 tools/sign_manifest.py ~/workspace/your_files/cinereels/github-videos/vi
 - **متدّعيش حاجة شغالة من غير تحقق** (curl + MD5 + سكرين شوت من موبايل آدم). الصدق مع آدم هو اللي بنى الثقة دي.
 - **حدّث هذا الملف** كل ما حالة المشروع تتغير (نسخة جديدة، عيب جديد، قرار جديد من آدم) — هو دليل حي، مش أرشيف.
 
-*آخر تحديث: 2026-11-30 ~21:00 EET — CineReels فقط (بطلب آدم). v1.68 LIVE على https://cinereelsapp.github.io/ (صفحة 200 بتقول v1.68، APK 200، 5,277,866 بايت، MD5 `1296b77a37a7196d26541bdf8d027d05`)، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
+*آخر تحديث: 2026-12-01 ~18:50 EET — CineReels فقط (بطلب آدم). v1.68 LIVE على https://cinereelsapp.github.io/ (صفحة 200 بتقول v1.68، APK 200، 5,277,866 بايت، MD5 `1296b77a37a7196d26541bdf8d027d05`)، و**v1.69 مبني محلياً (APK ‏5,298,346 بايت، MD5 `bc3f63b0c943802841ec1edc5e4461c7`) — لوحة النشر اليدوي على فيسبوك من الأدمن (§25) — لسه متنشرش ولا اتجرب على موبايل آدم**، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
