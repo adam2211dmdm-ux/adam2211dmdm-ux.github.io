@@ -1343,6 +1343,76 @@ Movies come from **Prince Movies API** (`PrinceMovies.java` — trending/info/so
 - `res/values/strings.xml` + `res/values-ar/strings.xml` — ستر `fb_token_saved_masked_name`، ‏**427/427 متزامنين**.
 - **الإصدار:** v1.71 (versionCode 72) — الـ APK ‏5,302,442 بايت، MD5 ‏`dd03e61f07d4b7d0eb577a277df7cedf`؛ الـ AAB ‏5,255,095 بايت، MD5 ‏`51c29be345f44120b6f3ec58e4bfe013`؛ نفس شهادة التوقيع. اتبنى 2026-12-01 ~20:12 EET.
 
+## 28. v1.73 — قسم الأدوات: تشغيل سكربتات بايثون من الأدمن (2026-12-01)
+
+### 28.1 اللي اتطلب
+
+آدم طلب قسم أدوات في الأدمن: يختار ملف ويشغّل منه كود بايثون. شروطه (حرفياً): **أي سكربت بايثون يشتغل**، **الحجم مش مشكلة** («عادي المساحه كبرها»)، **أهم حاجة يشتغل صح**، **وأي مكتبة ناقصة تتحمل أوتوماتيك وقت التشغيل**. وأضاف: لما يختار الكود ويدوس Run يظهر في **قائمة شيك**، **شبه القايمة اللي عاملين فيها الإعلانات بتاعتنا** — وبعت سكرين شوت: نافذة «شاهد الإعلان» (AdPopupActivity) — كارت غامق بإطار دهبي رفيع، عنوان دهبي، وصفوف على شكل حبوب بإطار دهبي.
+
+### 28.2 المفسر المضمّن
+
+الأندرويد مفيهوش بايثون، وChaquopy محتاج Gradle (مش موجود في المشروع ده)، فاتحزم **Termux CPython 3.14.10 ‏aarch64** — نزل كـ `.deb` من `https://packages.termux.dev/apt/termux-main/` (واصل، وMaven Central مكانش مطلوب أصلاً). الـ dependency closure اتحل من الـ `Packages` index (20 حزمة: ‏`python`، ‏`python-pip` 26.3، ‏`python-ensurepip-wheels`، ‏`ca-certificates`، وكل الـ Depends: ‏gdbm، libandroid-posix-semaphore، libandroid-support، libbz2، libcrypt، libexpat، libffi، liblzma، libsqlite، ncurses، ncurses-ui-libs، openssl، readline، zlib، zstd — زائد `libuuid` 2.42.4 بعد ما فحص الـ `.so` أظهر إنها المكتبة الوحيدة الناقصة، ومحتاجها الـ `_uuid` extension بس). اتنضف (headers/man/docs/pkgconfig/`test`/`idlelib` اتشالوا، symlink مكسور واحد اتصلح — حزمة certifi بتاعة pip بقت تشاور على الـ CA bundle المضمّن)، واتحزم كـ `assets/python-runtime.zip`: ‏**1,347 ملف، 58,869,418 بايت من غير ضغط** (build.sh بيضغطه مرة واحدة في الـ APK). اتأكد في الـ asset: ‏`bin/python3.14` ‏**ARM aarch64 ELF، dynamically linked، interpreter `/system/bin/linker64`**؛ ‏`libpython3.14.so` موجود؛ الـ stdlib + ‏`site-packages/pip` موجودين؛ الـ CA bundle في `etc/tls/cert.pem`. (ملحوظة: `ensurepip` اتشال في التنضيف — pip متثبت مباشرة في site-packages، فـ `python -m pip` بيشتغل من غيره.)
+
+### 28.3 إزاي بيشتغل (‏`PythonRunner.java` جديد)
+
+- أول استخدام بيفك الـ zip في `files/python/` الخاصة بالتطبيق وبيعمل chmod للـ binary ‏`0555` ولملفات `.so` ‏`0444` — **أندرويد 14+ (targetSdk 35) بيرفض `dlopen()` لملفات قابلة للكتابة**، فدي خطوة إجبارية مش تجميلية. ملف marker بإصدار بيفرض إعادة الفك لما الـ runtime يتغير.
+- التشغيل بـ `PYTHONHOME`، ‏`PYTHONPATH` (مجلد `pylibs/` الخاص + مجلد السكربت)، ‏`LD_LIBRARY_PATH` (مجلد `lib/` بتاع الـ runtime — ده بيغطي الـ RUNPATH المدمج بتاع Termux)، ‏`SSL_CERT_FILE`/`OPENSSL_CONF` (الشهادات المضمّنة)، ‏`HOME`/`TMPDIR` خاصين؛ الـ stdin مقفول (EOF)؛ مهلة 10 دقايق؛ زرار إيقاف بيقتل العملية.
+- **التثبيت الأوتوماتيك، بطريقتين:** (1) فحص مسبق — المفسر نفسه بيعمل AST pass على السكربت وبيتحقق بـ `find_spec()` من كل import ثابت؛ أي حاجة ناقصة بتتثبت بـ `pip install --target <pylibs الخاص>` قبل التشغيل؛ (2) فشل وإعادة — لو التشغيل مات بـ `ModuleNotFoundError`، اسم الموديول بيتلقط من الـ stderr وبيتثبت والسكربت بيتعاد مرة واحدة. مخرجات pip بتظهر دايماً في السجل — فشل التثبيت مش صامت أبداً.
+- **حد صريح:** pip على الموبايل بيقدر يثبت **pure-Python wheels بس** — حزمة محتاجة C compilation مفيش compiler على الموبايل، وخطأ pip بيظهر في السجل.
+
+### 28.4 الواجهة (كارت الأدوات في الأدمن، ‏`AdminActivity.java`)
+
+- كارت **أدوات** جديد بعد كارت فيسبوك على طول: منتقي ملفات SAF (‏`ACTION_OPEN_DOCUMENT`، ‏`.py` بس)، اسم الملف المختار، زرار تشغيل دهبي، زرار إيقاف (باين أثناء التشغيل)، وحبّة حالة تحت.
+- **قائمة التشغيل — على طراز نافذة «شاهد الإعلان» زي ما آدم طلب:** كل تشغيلة كارت غامق بـ **إطار دهبي رفيع، radius 20** (‏`roundedBg(CARD, GOLD, 20)`)، اسم السكربت **دهبي bold**، الحالة **حبّة كاملة العرض بإطار دهبي** (‏`roundedBg(GOLD_BG, GOLD, 20)`، نص دهبي أثناء التشغيل؛ خلص = خلفية أخضر غامق `0xFF1B3A24` + إطار/نص أخضر `0xFF43A047`، فشل = خلفية أحمر غامق + إطار/نص `ACCENT` — نفس نمط حالة «خلص» في النافذة)، وقت البدء صغير وباهت، والمخرجات في **لوحة غامقة** (‏`roundedBg(CARD2, BORDER, 12)`، سجل monospace أسود، أقصى 280dp، scrollable). الدوس على التشغيلة بيفتح/يقفل مخرجاتها (live أثناء التشغيل، مع throttling لتحديث الـ UI + عدّاد ثواني كل ثانية). كل ستايل العنصر في **دالة واحدة — `buildToolsRunItem()` في `AdminActivity.java:2213`** — عشان يتغير من مكان واحد.
+- **الحفظ:** آخر 10 تشغيلات (المخرجات مقصوصة على 32 KB لكل واحدة) بتتحفظ في `files/pytools/runs.json`؛ تشغيلة قاطعها قتل التطبيق بترجع متعلمة فاشلة/متقطعة.
+
+### 28.6 النشر اتعطّل واتغيّر التصميم (نفس الليلة)
+
+- **النشر اترفض (§28.5 كان مبني على نسخة 27 MB):** رفع جيت هب من المتصفح بيرفض ملفات أكبر من 25 MB — الـ APK ‏27,085,041 بايت والـ AAB ‏27,036,960 بايت اترفضوا («Yowza, that's a big file»)، والـ connector API مبيقدرش يرفع binary أصلاً (‏`push_files` بيرفض binary، و`create_or_update_file` نص بس). محاولة النشر خلصت من غير أي commit (‏index/version.json متعملوش صح — الصفحة مينفعش تشاور على ملفات مش موجودة).
+- **آدم اختار (22:32) الخيار الأول:** نسخة صغيرة + البايثون ينزل مرة واحدة أول استخدام. فاتعمل **إعادة بناء**: ‏`assets/python-runtime.zip` اتشال من الـ APK (فضل نسخة مصدر محفوظة في `assets/`)، والـ runtime اتحزم كملف منفصل مضغوط DEFLATE level 9 ‏**22,488,743 بايت، MD5 `8b540fe882305846b8c9ddaed7af8ed3`** (من `/tmp/pyrt/runtime`، 1,347 ملف — اتأكد byte-identical بعد فكه ومقارنته بـ `diff -r`).
+- **`PythonRunner.ensureRuntime()` جديد:** بيستخدم فك موجود صالح، وإلا zip منزّل صالح، وإلا بينزّل `https://cinereelsapp.github.io/python-runtime.zip` و**بيتحقق من الحجم بالبايت + الـ MD5 قبل الفك** (‏`RUNTIME_SIZE_BYTES` / ‏`RUNTIME_MD5` متثبتين في الكود)، وبعدين بيفك بنفس الـ layout وقواعد الـ chmod (‏binary `0555`، ‏`.so` `0444`، marker `python/.extracted-v1`). التنزيل بيروح لملف `.tmp` — تنزيل فاشل/متوقف مش بيسيب ملف ناقص. التقدّم عن طريق `default void onProgress(int percent)` على الـ `Listener` (دالة افتراضية Java 8 — مفيش listener قديم اتغير). من غير نت (`UnknownHostException` / timeout) السجل بيقول «مفيش نت — وصّل النت ودوس تشغيل تاني»، وأي فشل تاني «فشل تنزيل بايثون — دوس تشغيل تاني للمحاولة». الدوس على تشغيل تاني بيعيد المحاولة. إيقاف بيلغي تنزيل شغال.
+- **الواجهة:** الـ listener في الأدمن بيعرض في الـ status pill «جاري تنزيل بايثون… 42%»، و«بيجهّز بايثون…» / «بيفك ضغط بايثون…» أثناء التجهيز/الفك (helper ‏`toolsSetStatus()` thread-safe). باقي سلوك الأدوات زي ما هو (SAF، قائمة التشغيل، pip الأوتوماتيك، مهلة 10 دقايق، إيقاف).
+- **البناء الجديد (v1.73، code 74):** الـ APK ‏**5,314,730 بايت، MD5 `f800fbd649004a9ffae51475704d19d5`**؛ الـ AAB ‏**5,265,883 بايت، MD5 `1cc8e4679f9c8e3aab768d9cd99777e3`**؛ الـ strings ‏**455/455** (4 مفاتيح جديدة `tools_downloading` / `tools_extracting` / `tools_download_failed` / `tools_download_offline`)؛ ‏**0 lambdas**؛ ‏`python-runtime.zip` متأكد إنه **مش** في الـ APK ولا الـ AAB؛ نفس شهادة التوقيع. الـ APK/AAB القدام (27 MB) متاخدين نسخة احتياطية في `/tmp/v173-old/`.
+- **النشر الجديد 5 ملفات بالترتيب:** ‏APK ← ‏AAB ← ‏`python-runtime.zip` (لازم في روت الريبو عشان `https://cinereelsapp.github.io/python-runtime.zip` يشتغل) ← ‏index.html ← ‏version.json **آخر حاجة**. ملاحظات version.json اتحدثت: النسخة صغيرة والبايثون بينزل مرة واحدة (~22 ميجا) أول استخدام.
+- **اختبار موبايل آدم لسه مستني (مش متجرب على الهوست):** أول تشغيل يبين «جاري تنزيل بايثون… %» وبعدين يفك ويشغّل `print("hi")`؛ تاني تشغيلة **مش** لازم تنزّل تاني؛ اقتل التطبيق وسط التنزيل وجرب تاني للتأكد إن الملف الناقص بيترمي؛ جرب من غير نت مرة للرسالة. أول استخدام للأدوات بينزّل ~22 MB — تكلفة مرة واحدة على اتصاله البطيء.
+
+### 28.5 التحقق (واللي لسه متحققش)
+
+- **Build:** ‏`./build.sh` → BUILD OK. الـ APK ‏27,085,041 بايت، MD5 ‏`ac6bab4662673ed8624d8e586357780e`؛ الـ AAB ‏27,036,960 بايت، MD5 ‏`a48e5cc6ab32c9ec4b222b1beb7a45cf`؛ versionCode 74؛ نفس شهادة التوقيع (SHA-256 ‏`28:DF:4A:3D…`). الـ APK كبر من 5.3 MB لـ 27 MB (الـ runtime الـ 58.8 MB بيتضغط لـ ~21.8 MB جوّه الـ APK) — آدم وافق على الحجم.
+- **إثبات على مستوى الـ dex:** ‏`PythonRunner`، ‏`buildToolsCard`، ‏`buildToolsRunItem`، ‏`toolsStartRun` في `out/mapping.txt`؛ ستر `tools_*` في الـ EN والـ AR؛ ‏**0 lambdas**؛ الـ asset ‏`python-runtime.zip` موجود في الـ APK والـ AAB؛ الـ binary اتفك تاني من الـ APK المبني واتأكد aarch64 ELF بـ 1,347 ملف جوّه.
+- **متجربش فعلياً — مفسر الـ aarch64 مبيشتغلش على الهوست x86_64 ده (مفيش KVM/emulator)، فمفيش حاجة اتنفذت فعلاً.** على موبايل آدم لازم يتأكد: (1) أول Run بيفك الـ runtime وسكربت بسيط (زي `print("hi")`) بيطبع في السجل؛ (2) سكربت بيستورد حاجة ناقصة (زي `requests`) بتتثبت أوتوماتيك وبيشتغل؛ (3) قائمة التشغيل بتظهر العنصر بستايل النافذة مع السجل الحي والحالة/المدة الصح. أول تشغيلة بتاخد كام ثانية (فك 58 MB) — الحالة بتقول «Preparing Python…».
+- **الإصدار:** v1.73 (versionCode 74) — الـ strings **451/451 متزامنين** (23 مفتاح `tools_*` جديد).
+
+## 29. v1.74 — مكتبة cryptography بتشتغل في الأدوات + إصلاح dns (2026-12-01)
+
+### 29.1 اللي اتطلب
+
+آدم: «اهم حاجه المكاتب دي تشتغل» — الـ 4 imports دول لازم يشتغلوا في سكربت الأدوات: `zlib`، ‏`dns.resolver`، ‏`requests`، ‏`cryptography.hazmat.primitives.ciphers`. ‏`zlib` موجودة في الـ runtime أصلاً (اتأكد: `zlib.cpython-314-aarch64-linux-android.so` + ‏`libz.so`)، و`requests` و`dnspython` بايثون صافي من PyPI. المشكلة كانت `cryptography` بس: الـ wheel اللي على PyPI معمول للينكس العادي (glibc) ومبيشتغلش على أندرويد. آدم عرض سيرفر Vercel بتاعه («معاك سيرفر vercal لو هيساعد في حاجه») — مش محتاجينه للحل ده (الـ wheel على الجهاز بيخليها تشتغل من غير نت بعد أول تثبيت)؛ يفضل احتياطي.
+
+### 29.2 الحل: wheel أندرويد من Termux
+
+- ‏Termux `python-cryptography` **50.0.2** (بايثون 3.14 ‏aarch64 — نفس الـ runtime بالظبط) اتنزل كـ `.deb` (`pool/main/p/python-cryptography/python-cryptography_50.0.2_aarch64.deb`، ‏SHA256 ‏`14c13359…`، نسخة محفوظة في `/tmp/py-crypto.deb`، والفك في `/tmp/py-crypto-x/`). ملفه المترجم الوحيد `cryptography/hazmat/bindings/_rust.abi3.so`، و‏DT_NEEDED بتاعه: ‏`libpython3.14.so` + ‏`libssl.so.3` + ‏`libcrypto.so.3` + ‏`libdl.so` + ‏`libc.so` — **كلهم موجودين** (أول تلاتة في `lib/` بتاع الـ runtime، واتأكد من `libssl.so.3` بنفسي؛ الأخيرين من نظام أندرويد نفسه).
+- اتعاد تحزيمه كـ wheel: ‏**`cryptography-50.0.2-cp314-abi3-android_24_arm64_v8a.whl` — ‏1,750,388 بايت، MD5 `eba5b5bc0e22213b22906c378091132a`**، متخزن في `files/cinereels-apk/wheels/`. اتشال منه ملفات المثبّت بس (`INSTALLER`، ‏`REQUESTED`، ‏`direct_url.json`) و`__pycache__`؛ واتعمل `RECORD` من جديد (0 mismatches). الـ Tag اتساب زي الـ .deb (`cp314-abi3-android_24_arm64_v8a`) — اتأكد بالقبول بالفحص: ‏pip 26.3 الـ vendored `packaging.tags.android_platforms()` بيطلع `android_arm64_v8a` و`android_{ver}_arm64_v8a` لما `platform.system() == "Android"`، و`sysconfig.get_platform()` في بايثون 3.14 نفسه بيذكر `android-24-arm64_v8a` كمثال.
+- ‏**cffi: مفيش wheel ومش محتاجينه.** ‏Termux معندهوش `python-cffi` أصلاً (اتفحص الـ Packages index كله، 3,098 حزمة)، ومفيش `import cffi` في أي حتة في حزمة cryptography 50.0.2 (غير تعليق في الكود وسلسلة نصية جوّه الـ `.so`)، والـ .deb الـ Depends بتاعه `openssl, python, python-pip` بس. الـ METADATA بيعلن `Requires-Dist: cffi>=2.0.0` بس مش بيستورده فعلياً وقت التشغيل. التثبيت بيتعمل بـ `--no-deps` فـ pip مش بيدور عليه أصلاً. لو اختبار الموبايل أظهر `ImportError` لـ cffi في يوم، دي معلومة جديدة — كل الأدلة بتقول مش هيحصل.
+
+### 29.3 تغيير التطبيق (‏`PythonRunner.java`)
+
+- ‏`CRYPTOGRAPHY_WHEEL_URL` = ‏`https://cinereelsapp.github.io/wheels/cryptography-50.0.2-cp314-abi3-android_24_arm64_v8a.whl`؛ ‏`pipInstall()` بيثبته بـ `--no-deps` لما الموديول الناقص يبقى `cryptography`. نقطة الاختناق واحدة — الـ pre-scan والـ fail-and-retry بيعدّوا على `pipInstall()` فالاتنين متغطيين.
+- ‏`packageForModule()`: ‏`dns` ← ‏`dnspython`.
+- **اكتشاف إضافي، واتصلح:** الـ alias ده كان **إجباري مش تجميلي**. حزمة `dns` على PyPI (0.0.1) placeholder فاضي **مفيهوش أي ملفات** (اتأكد من PyPI JSON API ومن محاولة `pip download dns` — «Could not find a version that satisfies the requirement dns»). من غير الـ alias، ‏`import dns.resolver` مكانش ممكن يشتغل أبداً: الـ pre-scan كان هيثبّت حزمة مش موجودة ويفشل والسكربت يموت. ‏`requests` (1:1) و`zlib` (stdlib) محتاجوش mapping.
+
+### 29.4 اختبار المحاكي: مستحيل هنا (حاسم، مش timeout)
+
+- اتعمل AVD جديد `cinereels-arm` (‏arm64-v8a، أندرويد 34، ‏Google APIs، ‏1024 MB RAM) بنسخ كونفيج `tuktuk-arm` — ‏`avdmanager create avd` رفض («emulator package must be installed»، المحاكي متثبت يدوياً من غير سجل حزمة).
+- المحاكي v37.4.2.0 خرج فوراً بـ **FATAL: ‏«Avd's CPU Architecture 'arm64' is not supported by the QEMU2 emulator on x86_64 host. System image must match the host architecture.»** (السجل: `/tmp/emu-boot.log`). الهوست معندهوش `/dev/kvm` ولا `qemu-aarch64` أصلاً. **مفيش اختبار تنفيذي ممكن هنا خالص** — المفسر متنفذش ولا مرة، ولا الـ imports اتجربت، ولا AES round-trip، ولا pip installs. محاولة `qemu-user-static` / استخراج الـ Android linker من الـ system image اتسابت (مجهود كبير، خارج النطاق).
+- **موبايل آدم هو اختبار التنفيذ الوحيد.** البناء v1.74 اتعمل **بالفحص بس** (inspection-only).
+
+### 29.5 البناء والنشر
+
+- **البناء:** v1.74 (versionCode 75) — الـ APK ‏**5,314,730 بايت، MD5 `2600311d6e9004eca8e43638b29abab8`**؛ الـ AAB ‏**5,266,014 بايت، MD5 `65721b171204af978b81bfc3125d7127`**؛ الـ strings ‏**455/455** (مفيش ستر جديدة)؛ ‏**0 lambdas**؛ ‏`pipInstall` + ‏`packageForModule` في `out/mapping.txt`؛ الـ wheel URL و`dnspython` موجودين في الـ dex؛ ‏`python-runtime.zip` مش في الـ APK؛ نفس شهادة التوقيع. اتخزن جنب ملفات v1.73 (متغطتش عليها).
+- **النشر (5 ملفات بالترتيب):** ‏APK ← ‏AAB ← ‏`wheels/cryptography-…whl` (مجلد `wheels/` جديد في روت الريبو — لازم المسار يطابق الـ URL المتثبت في الكود بالظبط) ← ‏index.html ← ‏version.json **آخر حاجة** (1.74/code 75). **LIVE 2026-12-01 ~22:55 EET، live-verified (APK ‏200، ‏5,314,730 بايت، MD5 `2600311d6e9004eca8e43638b29abab8`؛ الـ wheel ‏200، ‏1,750,388 بايت، MD5 `eba5b5bc0e22213b22906c378091132a`؛ ‏version.json 1.74/code 75؛ ‏index v1.74).** Release commits: ‏APK ‏`92b3003`، ‏AAB ‏`e7f8ea8`، ‏wheel ‏`eb9b2b8`، ‏index ‏`64fbc32`، ‏version.json ‏`bb7348e` (LAST). ملحوظة: الصفحة خدت ~2 دقيقة بعد آخر commit عشان تعرض 1.74 (أول فحص أظهر version.json قديم 1.73) — دايماً أعد التحقق بعد انتظار.
+- **اختبار موبايل آدم لسه مستني:** سكربت بالـ 4 imports بتوعه + تشفير وفك تشفير AES حقيقي مع assert على الـ round-trip؛ تأكيد إن `requests` و`dnspython` بيتثبتوا أوتوماتيك من pip؛ تأكيد إن الـ runtime مش بينزل تاني في تاني تشغيلة.
+
 ---
 
 ## ملاحظات أخيرة للي هيكمل
@@ -1353,4 +1423,4 @@ Movies come from **Prince Movies API** (`PrinceMovies.java` — trending/info/so
 - **متدّعيش حاجة شغالة من غير تحقق** (curl + MD5 + سكرين شوت من موبايل آدم). الصدق مع آدم هو اللي بنى الثقة دي.
 - **حدّث هذا الملف** كل ما حالة المشروع تتغير (نسخة جديدة، عيب جديد، قرار جديد من آدم) — هو دليل حي، مش أرشيف.
 
-*آخر تحديث: 2026-12-01 ~21:59 EET — CineReels فقط (بطلب آدم). **v1.71 LIVE على https://cinereelsapp.github.io/ (APK ‏5,302,442 بايت، MD5 `dd03e61f07d4b7d0eb577a277df7cedf`، versionCode 72) — إصلاح الفيديو المقلوب + اسم الصفحة في حالة التوكين (§27)**، وأول بوست موبايل من الأدمن اتنشر بس على الصفحة الغلط ومقلوب (ريل `/reel/1948680633159653/` على Karim A. Bakr Photography — لازم يتمسح من موبايل آدم؛ إعادة النشر بتوكن سينما البيت لسه مستنية تأكيد آدم على موبايله)، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
+*آخر تحديث: 2026-12-01 ~22:55 EET — CineReels فقط (بطلب آدم). **v1.74 LIVE على https://cinereelsapp.github.io/ (APK ‏5,314,730 بايت، MD5 `2600311d6e9004eca8e43638b29abab8`، versionCode 75) — مكتبة cryptography بتشتغل في الأدوات عبر wheel أندرويد (§29) + إصلاح dns**، وأول بوست موبايل من الأدمن اتنشر بس على الصفحة الغلط ومقلوب (ريل `/reel/1948680633159653/` على Karim A. Bakr Photography — لازم يتمسح من موبايل آدم؛ إعادة النشر بتوكن سينما البيت لسه مستنية تأكيد آدم على موبايله)، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
