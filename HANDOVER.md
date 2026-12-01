@@ -1413,6 +1413,28 @@ Movies come from **Prince Movies API** (`PrinceMovies.java` — trending/info/so
 - **النشر (5 ملفات بالترتيب):** ‏APK ← ‏AAB ← ‏`wheels/cryptography-…whl` (مجلد `wheels/` جديد في روت الريبو — لازم المسار يطابق الـ URL المتثبت في الكود بالظبط) ← ‏index.html ← ‏version.json **آخر حاجة** (1.74/code 75). **LIVE 2026-12-01 ~22:55 EET، live-verified (APK ‏200، ‏5,314,730 بايت، MD5 `2600311d6e9004eca8e43638b29abab8`؛ الـ wheel ‏200، ‏1,750,388 بايت، MD5 `eba5b5bc0e22213b22906c378091132a`؛ ‏version.json 1.74/code 75؛ ‏index v1.74).** Release commits: ‏APK ‏`92b3003`، ‏AAB ‏`e7f8ea8`، ‏wheel ‏`eb9b2b8`، ‏index ‏`64fbc32`، ‏version.json ‏`bb7348e` (LAST). ملحوظة: الصفحة خدت ~2 دقيقة بعد آخر commit عشان تعرض 1.74 (أول فحص أظهر version.json قديم 1.73) — دايماً أعد التحقق بعد انتظار.
 - **اختبار موبايل آدم لسه مستني:** سكربت بالـ 4 imports بتوعه + تشفير وفك تشفير AES حقيقي مع assert على الـ round-trip؛ تأكيد إن `requests` و`dnspython` بيتثبتوا أوتوماتيك من pip؛ تأكيد إن الـ runtime مش بينزل تاني في تاني تشغيلة.
 
+## 30. v1.75 — إصلاح Permission denied في تشغيل بايثون (2026-12-01)
+
+### 30.1 اللي حصل
+
+أول اختبار موبايل للأدوات (v1.74، سكربت `main.py` بتاع آدم) فشل فوراً: `[python] error: Cannot run program "/data/user/0/com.cinereels.app/files/python/bin/python3.14" ... error=13, Permission denied`. الـ runtime بينزل وبيتفك صح (السجل وصل لـ «preparing runtime...» وبعدين مات عند التنفيذ).
+
+### 30.2 السبب
+
+التطبيق `targetSdkVersion 35`. من أندرويد 10 (واتشدد من 14)، ‏SELinux بيمنع تنفيذ برنامج native من مجلد التطبيق الخاص (`/data/user/0/.../files/`) للتطبيقات اللي بتستهدف SDK حديث — حتى لو الملف واخد صلاحية تنفيذ. الكود بيطبق الـ chmod صح (الباينري `0555`، ملفات `.so` ‏`0444` في `chmodRecursively`)، بس الصلاحية دي مش كفاية قدام SELinux. ‏Termux بيهرب من ده بإنه مخلّي targetSdk 28 — مش خيار هنا (جوجل بلاي بيطلب 34+).
+
+### 30.3 الحل: التشغيل عن طريق محمّل النظام
+
+- الـ `ProcessBuilder` في `PythonRunner.runPython()` (نقطة الاختناق الوحيدة — مفيش `ProcessBuilder` تاني في الملف ولا أي ملف تاني بيستدعي `pythonBin`) بقى بيبني الأمر كده: **`/system/bin/linker64 <files>/python/bin/python3.14 <args...>`** — السكربتات، والـ AST pre-scan (`-c`)، وpip (`-m pip install …`) كلهم بيعدّوا من نفس المكان. البيئة زي ما هي بالظبط (‏PYTHONHOME، ‏PYTHONPATH، ‏LD_LIBRARY_PATH لمجلد `lib/`، شهادات SSL، ‏HOME/TMPDIR، ‏PATH)، والـ stdin مقفول والمهلة 10 دقايق وزرار الإيقاف زي ما هم.
+- ‏`/system/bin/linker64` موجود على كل جهاز arm64، والـ runtime ‏aarch64 بس فهو الصح دايماً. الـ linker بيعمل mmap للباينري (قابل للقراءة، `0555`) وبيحمّل مكتباته (‏DT_NEEDED، قابلة للقراءة، `0444`) — وده اللي قاعدة الـ dlopen بتسمح بيه. فحص `runtimeReady()` بـ `canExecute()` اتساب زي ما هو (فحص صحة الفك بس، مش محاولة تنفيذ).
+- التعليق في رأس `PythonRunner` بيوثق السبب. ثابت جديد `LINKER64 = "/system/bin/linker64"`.
+
+### 30.4 البناء والنشر
+
+- **البناء:** v1.75 (versionCode 76) — الـ APK ‏**5,314,730 بايت، MD5 `f39e67c961ce3db04dc3925ca6ec549d`**؛ الـ AAB ‏**5,266,018 بايت، MD5 `73d7af6640b85e311af628d23c6029c2`**؛ الـ strings ‏**455/455** (مفيش ستر جديدة)؛ ‏**0 lambdas**؛ ‏`/system/bin/linker64` و`bin/python3.14` موجودين في الـ dex المفكوك؛ ‏`python-runtime.zip` مش في الـ APK؛ نفس شهادة التوقيع. التحقق بالفحص بس (المحاكي مبيشتغلش arm64 هنا — متجربش تاني).
+- **النشر (4 ملفات بالترتيب):** ‏APK ← ‏AAB ← ‏index.html ← ‏version.json **آخر حاجة** (1.75/code 76). الـ wheel والـ runtime zip لايف من v1.74 — مفيش إعادة رفع.
+- **اختبار موبايل آدم لسه مستني:** شغّل `main.py` تاني في الأدوات وتأكد إن `error=13, Permission denied` اختفى.
+
 ---
 
 ## ملاحظات أخيرة للي هيكمل
@@ -1423,4 +1445,4 @@ Movies come from **Prince Movies API** (`PrinceMovies.java` — trending/info/so
 - **متدّعيش حاجة شغالة من غير تحقق** (curl + MD5 + سكرين شوت من موبايل آدم). الصدق مع آدم هو اللي بنى الثقة دي.
 - **حدّث هذا الملف** كل ما حالة المشروع تتغير (نسخة جديدة، عيب جديد، قرار جديد من آدم) — هو دليل حي، مش أرشيف.
 
-*آخر تحديث: 2026-12-01 ~22:55 EET — CineReels فقط (بطلب آدم). **v1.74 LIVE على https://cinereelsapp.github.io/ (APK ‏5,314,730 بايت، MD5 `2600311d6e9004eca8e43638b29abab8`، versionCode 75) — مكتبة cryptography بتشتغل في الأدوات عبر wheel أندرويد (§29) + إصلاح dns**، وأول بوست موبايل من الأدمن اتنشر بس على الصفحة الغلط ومقلوب (ريل `/reel/1948680633159653/` على Karim A. Bakr Photography — لازم يتمسح من موبايل آدم؛ إعادة النشر بتوكن سينما البيت لسه مستنية تأكيد آدم على موبايله)، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
+*آخر تحديث: 2026-12-01 ~23:40 EET — CineReels فقط (بطلب آدم). **v1.75 مبني محلياً (APK ‏5,314,730 بايت، MD5 `f39e67c961ce3db04dc3925ca6ec549d`) — إصلاح Permission denied في تشغيل بايثون عبر linker64 (§30) — لسه متنشرش على صفحة التحميل** (النشر شغال دلوقتي عبر المتصفح: APK، ‏AAB، ‏index، ‏version.json آخر حاجة)، v1.74 LIVE على https://cinereelsapp.github.io/ (APK ‏5,314,730 بايت، MD5 `2600311d6e9004eca8e43638b29abab8` — أول اختبار موبايل للأدوات فشل بـ Permission denied، والحل في v1.75)، وأول بوست موبايل من الأدمن اتنشر بس على الصفحة الغلط ومقلوب (ريل `/reel/1948680633159653/` على Karim A. Bakr Photography — لازم يتمسح من موبايل آدم؛ إعادة النشر بتوكن سينما البيت لسه مستنية تأكيد آدم على موبايله)، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
