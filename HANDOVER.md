@@ -1462,6 +1462,32 @@ Movies come from **Prince Movies API** (`PrinceMovies.java` — trending/info/so
 - **النشر (4 ملفات بالترتيب):** ‏APK ← ‏AAB ← ‏index.html ← ‏version.json **آخر حاجة** (1.76/code 77).
 - **اختبار موبايل آدم لسه مستني:** دوس على تشغيلة ← النافذة بتفتح على آخر السجل ← بيطلع وينزل بحرية ← ✕ بتقفل (الدوس برّه مش بيقفل) ← نسخ بينسخ السجل كامل. وامسح تشغيلة (✕) واقفل الأدمن وافتحه وتأكد إنها مرجعتش؛ و«مسح الكل» بيمسح القائمة. وبعدين شغّل `main.py` تاني وابعت الخطأ الكامل من النافذة — سبب فشل الـ 1m 16s لسه مش معروف.
 
+## 32. v1.77 — إصلاح الدوسة على النافذة + عجلة cffi (2026-12-02)
+
+### 32.1 اللي اتطلب
+
+اختبار v1.76 على موبايل آدم (02/12 ~07:53): هو على v1.76 فعلاً (زرار «مسح الكل» + ✕ لكل تشغيلة باينين في السكرين شوت) بس **الدوس على التشغيلة مش بيفتح أي نافذة منبثقة**، والسجل الداخلي مش بيسكرول — «مافيش اي اسكرول داخل الكود ومافيش شاشه منبثقه داخل الكود زي ماهوة ثابت كدا». ونفس السكرين شوت كشف أخيراً سبب فشل تشغيلة الـ 1m 16s: التشغيلة فشلت في **2.1s** والسجل بقى مقروء: `ModuleNotFoundError: No module named '_cffi_backend'` (‏`main.py` سطر 8: `from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes`)، وبعدين محاولة الإصلاح التلقائي جرّبت `pip install _cffi_backend` → ‏`ERROR: Invalid requirement: '_cffi_backend'` (مش اسم باكدج).
+
+### 32.2 سبب الدوسة (مؤكد من الكود)
+
+الـ `onClick` بتاع التشغيلة كان محطوط على الـ item بس، والـ `TextView` بتاع السجل الداخلي عليه `ScrollingMovementMethod` — والـ movement method ده **بيبلع الدوسات** على منطقة السجل (أكبر حتة في التشغيلة)، فـ `toolsOpenLogPopup` مش بيتنادى أبداً لما يدوس على السجل. ونفس السبب بيخلي السجل الداخلي مش بيسكرول: جوّه الـ ScrollView بتاع الصفحة، التمرير المتداخل بيتعارض والصفحة كلها هي اللي بتتحرك. كود النافذة نفسه كان سليم.
+
+**الإصلاح (v1.77):** اتشال `ScrollingMovementMethod` من السجل الداخلي (بقى preview عادي، لسه أقصى 280dp؛ النافذة هي السجل الوحيد اللي بيسكرول)، وlistener واحد للدوسة (فتح النافذة) وواحد للـ long-press (تبديل الـ inline expand) اتحطوا على **كل** ولاد الـ item: ‏`item`، ‏`topRow`، ‏`name`، ‏`pill`، ‏`meta`، ‏`logBox`، ‏`log`. زرار المسح ✕ محتفظ بالـ listener بتاعه (الولد الوحيد اللي مينفعش يفتح النافذة).
+
+### 32.3 عجلة `_cffi_backend` (السبب الحقيقي لخطأ الـ 2.1s)
+
+التشخيص اتأكد أولاً: الـ strings بتاع `_rust.abi3.so` مليانة `_cffi_types` / `_cffi_f_*` (موديول مولّد بـ CFFI)، وNEEDED بتاعه `libpython3.14.so, libssl.so.3, libcrypto.so.3, libdl, libc`. ادعاء v1.74 «مفيش import cffi» كان غلط — الـ grep كان بيدوّر في ملفات `.py` بس (المكان الوحيد اللي فيه كلمة cffi في بايثون هو تعليق في `bindings/openssl/_conditional.py`).
+
+**بناء العجلة:** مفيش باكدج `python-cffi` في ريبو Termux الرئيسي ولا في TUR، ومفيش `_cffi_backend` في أي حتة في الـ runtime، ومفيش NDK متنصّب. الـ sdkmanager فشل ينزّل الـ NDK (`NoSuchElementException` في `HttpURLConnection.doTunneling0` — الـ egress proxy محتاج auth الـ JVM مش بيبعته). الحل: الـ NDK اتنزّل مباشرة بـ curl (‏`dl.google.com` شغال): ‏`android-ndk-r27c-linux.zip`، ‏663,987,688 بايت، SHA256 ‏`59c2f6dc…`، اتفك في `~/workspace/snake-colony-work/android-sdk/ndk/27.2.12479018` (‏clang 18.0.3، الهدف `aarch64-linux-android24`). الـ headers من .debs بتاعة Termux (متأكد من SHA256 مقابل الـ Packages index): ‏python 3.14.10-1 (‏`ebb1206a…` → ‏`Python.h` + ‏`pyconfig.h`) وlibffi 3.8.2 (‏`24e32ef3…` → ‏`ffi.h`، ‏`ffitarget.h`، ‏`libffi.so`). سورس cffi 2.1.1 من PyPI. كومبايل لملف واحد `src/c/_cffi_backend.c` بـ NDK `aarch64-linux-android24-clang`، ‏`-DFFI_BUILDING=1 -DUSE__THREAD -DHAVE_SYNC_SYNCHRONIZE`، ولينك `-lpython3.14 -lffi -ldl` — 3 تحذيرات deprecation بس. الـ `.so` متأكد منه: ELF64 AArch64، ‏`PyInit__cffi_backend` exported، ‏NEEDED ‏`libpython3.14.so, libffi.so, libdl.so, libc.so` (كلهم في الـ runtime أو النظام). 229 رمز undefined: 189 بيتحلوا في libpython/libffi، والـ 40 الباقيين كلهم libc/libdl عاديين (`malloc`، ‏`memcpy`، ‏`dlopen`، ‏`pthread_*`، ‏`__errno`، …). العجلة متاجّة **`cp314-cp314`** (مش abi3 — ‏cffi 2.1.1 ملهاش limited-API build)، ونفس تاج المنصة `android_24_arm64_v8a` اللي pip قبلته لعجلة الـ cryptography. الـ RECORD متأكد منه: 29 إدخال، 0 غلط. ملاحظة: `/tmp` هنا tmpfs 512 MB بس واتملى في أول محاولة تنزيل NDK (‏curl exit 23) — عشان كده الشغل اتنقل لـ `~/workspace/cffi-build/` (فيه الـ NDK zip والـ build script والـ `.so` لإعادة الإنتاج).
+
+**الربط في `PythonRunner.java`:** ثابت جديد `CFFI_WHEEL_URL`؛ ‏`packageForModule()` بيربط `cffi` و`_cffi_backend` → ‏`cffi`؛ ‏`pipInstall()` بيعدّي على `packageForModule()` الأول، وبيثبّت عجلة cffi بـ `--no-deps`، **وبيرفض أي موديول لسه بيبدأ بـ `_` بسطر log عادي** بدل ما يبعته لـ pip (‏`Invalid requirement`). التعليق القديم «cffi is not imported» اتصحح واتضاف قسم header لـ v1.77. تحذير OpenSSL «legacy provider failed to load» اتساب زي ما هو (مش fatal).
+
+### 32.4 البناء والنشر
+
+- **البناء:** v1.77 (versionCode 78) — الـ APK ‏**5,318,826 بايت، MD5 `84fd6e14664a22177523a67bb0cafabe`**؛ الـ AAB ‏**5,267,796 بايت، MD5 `a731c7f30f718a74744ce8a8f034f461`**؛ عجلة cffi ‏**193,281 بايت، MD5 `ffd9ae90b7e6cdb0d883143db87c8a38`** (`cffi-2.1.1-cp314-cp314-android_24_arm64_v8a.whl`)؛ الـ strings ‏**458/458** (مفيش strings جديدة)؛ ‏**0 lambdas**؛ ‏`buildToolsRunItem`، ‏`toolsOpenLogPopup`، ‏`pipInstall`، ‏`packageForModule` في `out/mapping.txt`؛ URL عجلة الـ CFFI + ‏`_cffi_backend` موجودين في الـ dex؛ ‏`linker64` لسه في الـ dex؛ ‏`python-runtime.zip` مش في الـ APK؛ نفس شهادة التوقيع.
+- **النشر (5 ملفات بالترتيب):** ‏APK ← ‏AAB ← عجلة cffi في `wheels/` ← ‏index.html ← ‏version.json **آخر حاجة** (1.77/code 78). **العجلة لازم تترفع** — غير كده تثبيت `_cffi_backend` على الموبايل هيعمل 404.
+- **اختبار موبايل آدم لسه مستني:** الدوس على **أي حتة** في التشغيلة — خصوصاً منطقة السجل — ← النافذة بتتفتح؛ شغّل `main.py` تاني ← ‏`from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes` بينجح (الإصلاح التلقائي بيثبّت عجلة cffi، وبعدين السكربت بيشتغل).
+
 ---
 
 ## ملاحظات أخيرة للي هيكمل
@@ -1472,4 +1498,4 @@ Movies come from **Prince Movies API** (`PrinceMovies.java` — trending/info/so
 - **متدّعيش حاجة شغالة من غير تحقق** (curl + MD5 + سكرين شوت من موبايل آدم). الصدق مع آدم هو اللي بنى الثقة دي.
 - **حدّث هذا الملف** كل ما حالة المشروع تتغير (نسخة جديدة، عيب جديد، قرار جديد من آدم) — هو دليل حي، مش أرشيف.
 
-*آخر تحديث: 2026-12-02 ~07:53 EET — CineReels فقط (بطلب آدم). **v1.76 LIVE على https://cinereelsapp.github.io/ (APK ‏5,318,826 بايت، MD5 `27de8667c731a65bb89659881dbf0a22` — نافذة منبثقة للسجل + مسح التشغيلات، §31) — اختبار موبايل آدم للنافذة وسبب فشل تشغيلة الـ 1m 16s لسه مستنيين**، وأول بوست موبايل من الأدمن اتنشر بس على الصفحة الغلط ومقلوب (ريل `/reel/1948680633159653/` على Karim A. Bakr Photography — لازم يتمسح من موبايل آدم؛ إعادة النشر بتوكن سينما البيت لسه مستنية تأكيد آدم على موبايله)، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
+*آخر تحديث: 2026-12-02 ~08:11 EET — CineReels فقط (بطلب آدم). **v1.77 LIVE على https://cinereelsapp.github.io/ (APK ‏5,318,826 بايت، MD5 `84fd6e14664a22177523a67bb0cafabe`؛ عجلة cffi ‏193,281 بايت، MD5 `ffd9ae90b7e6cdb0d883143db87c8a38` — إصلاح الدوسة على النافذة + عجلة `_cffi_backend`، §32) — اختبار موبايل آدم لسه مستني (الدوس على أي حتة في التشغيلة + تشغيل `main.py`)**، وأول بوست موبايل من الأدمن اتنشر بس على الصفحة الغلط ومقلوب (ريل `/reel/1948680633159653/` على Karim A. Bakr Photography — لازم يتمسح من موبايل آدم؛ إعادة النشر بتوكن سينما البيت لسه مستنية تأكيد آدم على موبايله)، manifest حي 25 مسلسل / 1285 فيديو، النشر على فيسبوك أوتوماتيك عبر GitHub Actions (§21)، الترجمة التلقائية كملت 6acc9ca5 ‏75/75 (§7.1)، TMDB مصدر تاني إضافي (§20.5)، ودليل الشغل على السورس (§23) وإضافة مصدر جديد (§24).*
